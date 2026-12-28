@@ -11,7 +11,7 @@ import type { Lead } from "./types";
 
 /** Human-readable source labels. Internal enum values never reach a model. */
 const SOURCE_LABELS: Record<string, string> = {
-  mock: "Mock fixture data",
+  mock: "Sample data",
   osm: "OpenStreetMap",
   google: "Google Places",
 };

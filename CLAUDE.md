@@ -4,7 +4,8 @@ Long-term instructions for this project. Read this before making changes.
 
 ## What this project is
 
-An AI-assisted lead generation system for a web design business. It discovers
+A lead generation system for a web design business, with rule-based analysis and
+demo sites (a Claude integration is written but not enabled). It discovers
 local businesses via legitimate APIs, stores them as leads, identifies which
 ones lack a website, ranks them, and helps generate personalized copy and demo
 websites. A human reviews and approves everything before any outreach.

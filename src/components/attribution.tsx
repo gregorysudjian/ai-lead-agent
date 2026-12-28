@@ -7,7 +7,7 @@ import { Badge, FOCUS_RING } from "./ui/primitives";
  * somewhere it did not.
  */
 export const SOURCE_LABELS: Record<BusinessSource, string> = {
-  mock: "Mock fixture data",
+  mock: "Sample data",
   osm: "OpenStreetMap",
   google: "Google Places",
   overture: "Overture Maps",

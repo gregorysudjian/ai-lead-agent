@@ -40,7 +40,7 @@ export const DISCOVERY_SOURCE_ORDER: readonly DiscoverySourceName[] = [
 export const DISCOVERY_SOURCE_LABELS: Record<DiscoverySourceName, string> = {
   osm: "OpenStreetMap",
   google: "Google Places",
-  mock: "Mock fixtures",
+  mock: "Sample data",
 };
 
 /** One source's view of one business, within one run. */

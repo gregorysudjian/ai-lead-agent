@@ -107,7 +107,8 @@ async function profileOf(lead: Lead): Promise<BusinessProfile> {
     createdAt: MADE_AT,
     updatedAt: MADE_AT,
     researcher: { name: mockResearchProvider.name, version: mockResearchProvider.version },
-    sources: [deriveLeadSnapshotSource(lead), ...result.sources],
+    // Its own id as the reference: "mock:..." would mean nothing to a visitor.
+    sources: [{ ...deriveLeadSnapshotSource(lead), reference: lead.id }, ...result.sources],
     facts: fileObservations([...observations, ...result.observations]),
     coverage: mergeCoverage(result.coverage, observations),
     limitations: result.limitations,

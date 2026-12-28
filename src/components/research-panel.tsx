@@ -311,7 +311,8 @@ function ProfileView({ profile }: { profile: BusinessProfile }) {
           </ul>
 
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Researched <Timestamp iso={profile.createdAt} /> by {profile.researcher.name} (
+            Researched <Timestamp iso={profile.createdAt} /> ·{" "}
+            {RESEARCHER_LABELS[profile.researcher.name] ?? profile.researcher.name} (
             {profile.researcher.version}). {sourceById.size}{" "}
             {sourceById.size === 1 ? "source" : "sources"} consulted.
           </p>

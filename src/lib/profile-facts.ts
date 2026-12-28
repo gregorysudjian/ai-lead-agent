@@ -25,7 +25,7 @@ import type { BusinessSource, Lead } from "./types";
 // Keyed by every source, so adding one to BusinessSource fails to compile
 // here until it has a label.
 const SOURCE_LABELS: Record<BusinessSource, string> = {
-  mock: "Mock fixture data",
+  mock: "Sample data",
   osm: "OpenStreetMap",
   google: "Google Places",
   overture: "Overture Maps",
