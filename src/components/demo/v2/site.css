@@ -56,7 +56,9 @@
 
 .dx ::selection { background: var(--dx-accent); color: var(--dx-on-accent); }
 
-.dx a { color: inherit; }
+/* :where keeps this weaker than any class. As a plain descendant rule it
+   outranked .dx-btn, and buttons lost their contrast-tested text colour. */
+:where(.dx) a { color: inherit; }
 
 .dx :focus-visible {
   outline: 2px solid var(--dx-accent-text);
