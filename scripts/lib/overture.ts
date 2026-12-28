@@ -13,6 +13,7 @@ import { DuckDBInstance } from "@duckdb/node-api";
 import type { CatalogArea } from "../../src/lib/catalog/area";
 import { catalogOvertureCategories, type FlatOvertureRow } from "../../src/lib/catalog/overture-records";
 import { parseReleaseListing } from "../../src/lib/catalog/releases";
+import { overtureRegionCondition } from "../../src/lib/overture/region";
 
 /** The release the catalog was first built from, and the fallback. */
 export const DEFAULT_RELEASE = "2026-08-19.0";
@@ -106,8 +107,7 @@ export async function queryAreaPlaces(
       FROM read_parquet('${placesPath(release)}')
       WHERE bbox.xmin BETWEEN ${west} AND ${east}
         AND bbox.ymin BETWEEN ${south} AND ${north}
-        AND addresses[1].country = '${country}'
-        AND addresses[1].region = '${region}'
+        AND ${overtureRegionCondition(country, region)}
         AND confidence >= ${minConfidence}
         AND taxonomy.primary IN (${categories})
     `).catch((error: unknown) => {

@@ -28,6 +28,7 @@ import { writeFileSync } from "node:fs";
 import { DuckDBInstance } from "@duckdb/node-api";
 
 import { normalizeTerm } from "../src/lib/normalize";
+import { overtureRegionCondition } from "../src/lib/overture/region";
 import { COUNTRIES, SUBDIVISIONS } from "../src/lib/region/registry";
 import { mappedOvertureCategories } from "../src/lib/overture/categories";
 
@@ -69,8 +70,7 @@ for (const key of requested) {
     FROM read_parquet('${PLACES}')
     WHERE bbox.xmin BETWEEN ${bbox[0]} AND ${bbox[2]}
       AND bbox.ymin BETWEEN ${bbox[1]} AND ${bbox[3]}
-      AND addresses[1].country = '${country.code}'
-      AND addresses[1].region = '${subdivision.code}'
+      AND ${overtureRegionCondition(country.code, subdivision.code)}
       AND addresses[1].locality IS NOT NULL
       AND confidence >= 0.5
       AND ${categoryFilter}

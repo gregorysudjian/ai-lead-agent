@@ -24,7 +24,7 @@
  *
  *   the bounding box   prunes row groups, so this reads a fraction of a ~7GB
  *                      dataset. A hint. Being slightly too large costs time.
- *   the address codes  decide membership. `region = 'QC'` is exact.
+ *   the address codes  decide membership, in either spelling (`QC`, `CA-QC`).
  *
  * A box alone would sweep in Ontario and Vermont; codes alone would force a
  * full scan. The box is optional and falls back to the country's.
@@ -36,6 +36,7 @@ import { dirname, join } from "node:path";
 
 import { DuckDBInstance } from "@duckdb/node-api";
 
+import { overtureRegionCondition } from "../src/lib/overture/region";
 import { COUNTRIES, SUBDIVISIONS } from "../src/lib/region/registry";
 import {
   MIN_CONFIDENCE,
@@ -92,7 +93,7 @@ await db.run("SET s3_region='us-west-2';");
 
 // Membership: the address codes. The box above only prunes row groups.
 const membership = subdivision
-  ? `addresses[1].country = '${country.code}' AND addresses[1].region = '${subdivision.code}'`
+  ? overtureRegionCondition(country.code, subdivision.code)
   : `addresses[1].country = '${country.code}'`;
 
 /**

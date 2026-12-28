@@ -350,7 +350,9 @@ hours, and place ID -> flag the ones with no website.
   Only the newest few releases stay hosted, so the reader follows the current
   schema rather than supporting old ones. A scheduled job that fails silently
   is not running: check the Actions tab when "updated" on the dashboard is
-  more than a month old.
+  more than a month old. The 2026-11-18 release then changed a VALUE rather
+  than a column -- provinces went from `QC` to `CA-QC`, with both in one file --
+  so region filters go through `overtureRegionCondition`, never a literal.
 
   The bulk reader's bounding box PRUNES; the address codes DECIDE. A box alone
   sweeps in the neighbouring state, codes alone force a full scan of 7GB.
