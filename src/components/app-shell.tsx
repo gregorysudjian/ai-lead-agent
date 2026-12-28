@@ -153,7 +153,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="border-t border-slate-200 p-3 dark:border-slate-800">
           <SignOutButton />
           <p className="mt-2 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
-            Internal prototype. Review leads manually; nothing is contacted automatically.
+            Finds local businesses that could use a website. Every message is reviewed and sent by a person.
           </p>
         </div>
       </aside>
