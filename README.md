@@ -1,5 +1,7 @@
 # Lead Finder
 
+[![CI](https://github.com/gregorysudjian/ai-lead-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/gregorysudjian/ai-lead-agent/actions/workflows/ci.yml)
+
 An AI-assisted lead generation tool for a web design business. It discovers
 local businesses through legitimate APIs, stores them as leads, flags the ones
 with no website listed, ranks them, and helps draft personalised outreach and
@@ -9,9 +11,12 @@ A human reviews and approves everything. **There is no send implementation and
 there never will be one** -- see [Hard rules](#hard-rules).
 
 **Live:** [ai-lead-agent-lac.vercel.app](https://ai-lead-agent-lac.vercel.app)
-(Next.js on Vercel, Supabase behind it). The dashboard sits behind a
-single-operator password because it holds real business records; every push
-to `main` deploys automatically.
+-- press **Continue as guest** to look around; no password needed. Guests see
+every page and can change nothing.
+
+Built with Next.js 16 (App Router), React 19, strict TypeScript, Tailwind CSS 4
+and Supabase/PostgreSQL. Hosted on Vercel; every push to `main` runs CI and
+deploys. More than 2,200 automated tests.
 
 ---
 
@@ -116,6 +121,9 @@ Single-operator: one password, one session cookie, no user database.
 - The session cookie is **stateless** -- an HMAC-SHA256 token signed with
   `SESSION_SECRET`, using `node:crypto` and no external dependency. It is
   `httpOnly`, `sameSite=lax`, `secure` in production, and lasts 7 days.
+- **Continue as guest** issues a one-day, read-only session. Every write is a
+  route handler, and the API guard answers a guest with 403 before any handler
+  runs. `GUEST_ACCESS=off` turns it off.
 - Because sessions are stateless, **there is nothing server-side to revoke.**
   Rotating `SESSION_SECRET` invalidates every outstanding session at once, and
   that is the only way to do it.
@@ -130,7 +138,8 @@ every request including prefetches and must stay cheap.
 The real check is next to the data:
 
 - **Pages** call `requireSession()` from `src/server/auth/dal.ts`.
-- **Route handlers** call `requireApiSession()` and return 401.
+- **Route handlers** call `requireApiSession()`, which answers 401 without a
+  session and 403 to a guest.
 
 `src/server/auth/auth-coverage.test.ts` walks `src/app` and fails if any page
 or handler is missing its guard. Anything intentionally public has to be added
@@ -247,20 +256,20 @@ pressing **Add to leads** on one business. That is the whole point of the
 catalog: before it existed, every search wrote its results straight into the
 lead list.
 
+A scheduled GitHub Actions job refreshes it every Monday and then checks new
+businesses against Google Maps. To run the refresh by hand (after applying
+`supabase/migrations/`):
+
 ```bash
-# 1. Once: apply the two catalog migrations in the Supabase SQL editor
-#    supabase/migrations/20260911000000_create_businesses.sql
-#    supabase/migrations/20260911000100_create_ingest_runs.sql
+# See what the newest release would change -- reads only, writes nothing
+npx tsx --conditions=react-server --env-file=.env.local scripts/catalog-refresh.mts
 
-# 2. Extract the island from Overture to a local file (reads a public bucket)
-npx tsx scripts/catalog-extract.mts --area=montreal-island
-
-# 3. See what a load would do -- reads only, writes nothing
-npx tsx --conditions=react-server --env-file=.env.local scripts/catalog-load.mts
-
-# 4. Load it
-npx tsx --conditions=react-server --env-file=.env.local scripts/catalog-load.mts --commit
+# Load it
+npx tsx --conditions=react-server --env-file=.env.local scripts/catalog-refresh.mts --commit
 ```
+
+A release that lists far fewer businesses than the catalog holds stops the run
+instead of marking the rest as gone.
 
 Rules the catalog holds:
 
@@ -273,9 +282,10 @@ Rules the catalog holds:
   is shown as "no longer listed" — never "closed".
 - **Priority is computed on every search, never stored.** Search filters and
   ranks in memory; only the requested page reaches the browser.
-- **Google Maps is a link, never a source.** Each business links to a Google
-  Maps search for it, so a human can check reviews and photos. Nothing from
-  Google is fetched or stored.
+- **Google Maps verifies; it is never a source.** Each business is looked up
+  once, and search offers only those Google lists under the same name at the
+  same place. From Google only the matched place ID is stored. Calls are
+  counted in the database and stop at a monthly cap below the free allowance.
 
 ### Cross-dataset matching
 
@@ -324,7 +334,8 @@ The counters are **in-process memory**. On Vercel that means per-instance and
 reset on cold start, so this is a governor on accidents and runaway retry
 loops, not a defence against a distributed attacker. That is the right amount
 of machinery for a single-operator tool behind a login; real users would need a
-shared store.
+shared store. Sign-in is the exception: failed attempts are also counted in the
+database, so the limit holds across instances.
 
 ---
 
@@ -346,7 +357,8 @@ money. The short version:
 | `WEBSITE_LOOKUP` | `off` | **Paid** per lead when set to `google` |
 | `ANALYSIS_PROVIDER` | `mock` | **Paid** when `anthropic` |
 | `DEMO_PROVIDER` | `mock` | **Paid** when `anthropic`; `mock` writes the copy for free |
-| `LEAD_REPOSITORY` | `json` | `json` is development-only |
+| `LEAD_REPOSITORY` | `json` | json, supabase. `json` is development-only |
+| `GUEST_ACCESS` | on | `off` removes the read-only guest login |
 
 **Overpass is not our capacity.** The public instance is volunteer-run
 community infrastructure. Queries are bounded to one registry-defined area and
@@ -354,9 +366,9 @@ category, run only in response to an explicit user search, and never crawl,
 poll or retry in a loop.
 
 **The JSON store is development-only.** It has no concurrency control, no
-integrity guarantees, and does not survive Vercel's ephemeral filesystem. Lead
-data must move to Supabase/PostgreSQL before deployment; the repository
-interface means that is a one-file change.
+integrity guarantees, and does not survive Vercel's ephemeral filesystem. The
+deployed app uses Supabase (`LEAD_REPOSITORY=supabase`), behind the same
+repository interface.
 
 ---
 
@@ -403,19 +415,21 @@ supabase/
 
 ## Deployment
 
-Not deployed yet. Before it is:
+Live on Vercel, with Supabase/PostgreSQL behind it. Pushing to `main` deploys.
 
-- [x] Authentication on every page and route
-- [x] Rate limits on every third-party and billable route
-- [x] CI running lint, tests and build
-- [ ] Move lead data off the JSON store to Supabase/PostgreSQL
-- [ ] Decide how (and whether) demos are shared with businesses
+- Authentication on every page and route, enforced by a test
+- Rate limits on every third-party and billable route
+- CI running lint, tests and a production build on every push
+- Demos shared with businesses only through expiring, revocable links
 
 See `ROADMAP.md` for what comes next and why in that order.
 
 ---
 
 ## Licence and data
+
+The business catalog comes from [Overture Maps](https://overturemaps.org),
+under [CDLA-Permissive 2.0](https://cdla.dev/permissive-2-0/).
 
 OpenStreetMap data is (c) OpenStreetMap contributors, licensed under the
 [ODbL](https://openstreetmap.org/copyright), and is credited in the UI wherever
