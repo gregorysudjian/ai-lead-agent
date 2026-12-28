@@ -20,7 +20,7 @@ const input = (over: Partial<ResearchProviderInput> = {}): ResearchProviderInput
   category: "Barber shop",
   city: "Montreal",
   sourceLabel: "OpenStreetMap",
-  phone: "+1 514 844 4384",
+  phone: "+1 514 555 0141",
   address: "28 Avenue des Pins Est",
   website: null,
   ...over,
@@ -52,7 +52,7 @@ const locator = (fetchImpl: LocatorFetchLike, apiKey: () => string = () => KEY) 
 const MATCHING = {
   displayName: { text: "G&G Barbershop" },
   formattedAddress: "28 Av. des Pins E, Montreal, QC",
-  internationalPhoneNumber: "+1 514-844-4384",
+  internationalPhoneNumber: "+1 514-555-0141",
   websiteUri: "https://ggbarbershop.com/",
 };
 

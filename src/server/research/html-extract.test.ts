@@ -61,8 +61,8 @@ describe("title and description", () => {
 
 describe("contact details, only where the markup declares them", () => {
   it("takes a phone number from a tel: link", () => {
-    expect(values('<a href="tel:+15142713898">Call us</a>', "contact.phone")).toEqual([
-      "+15142713898",
+    expect(values('<a href="tel:+15145550147">Call us</a>', "contact.phone")).toEqual([
+      "+15145550147",
     ]);
   });
 
@@ -73,10 +73,10 @@ describe("contact details, only where the markup declares them", () => {
   });
 
   it("ignores a phone number that is merely written in the text", () => {
-    // Prose is not a declaration. A page saying "call 514-271-3898" has not
+    // Prose is not a declaration. A page saying "call 514-555-0147" has not
     // marked anything up, and guessing from digits is how wrong numbers get
     // stored as facts.
-    const html = "<p>Call us on 514-271-3898 or email hi@salon.example</p>";
+    const html = "<p>Call us on 514-555-0147 or email hi@salon.example</p>";
     expect(values(html, "contact.phone")).toEqual([]);
     expect(values(html, "contact.email")).toEqual([]);
   });
@@ -93,8 +93,8 @@ describe("contact details, only where the markup declares them", () => {
   });
 
   it("records each distinct value once", () => {
-    const html = '<a href="tel:+15142713898">a</a><a href="tel:+15142713898">b</a>';
-    expect(values(html, "contact.phone")).toEqual(["+15142713898"]);
+    const html = '<a href="tel:+15145550147">a</a><a href="tel:+15145550147">b</a>';
+    expect(values(html, "contact.phone")).toEqual(["+15145550147"]);
   });
 });
 
@@ -164,12 +164,12 @@ describe("JSON-LD is read as data, through an allowlist", () => {
   it("takes telephone, email and social profiles", () => {
     const html = ld({
       "@type": "HairSalon",
-      telephone: "+1 514 271 3898",
+      telephone: "+1 514 555 0147",
       email: "hi@salon.example",
       sameAs: ["https://instagram.com/salonmilano", "https://not-social.example/x"],
     });
 
-    expect(values(html, "contact.phone")).toEqual(["+1 514 271 3898"]);
+    expect(values(html, "contact.phone")).toEqual(["+1 514 555 0147"]);
     expect(values(html, "contact.email")).toEqual(["hi@salon.example"]);
     expect(values(html, "web.socialLink")).toEqual(["https://instagram.com/salonmilano"]);
   });
@@ -210,8 +210,8 @@ describe("JSON-LD is read as data, through an allowlist", () => {
   });
 
   it("unwraps one level of @graph and no more", () => {
-    const html = ld({ "@graph": [{ telephone: "+1 514 271 3898" }] });
-    expect(values(html, "contact.phone")).toEqual(["+1 514 271 3898"]);
+    const html = ld({ "@graph": [{ telephone: "+1 514 555 0147" }] });
+    expect(values(html, "contact.phone")).toEqual(["+1 514 555 0147"]);
 
     const deep = ld({ a: { b: { telephone: "+1 000 000 0000" } } });
     expect(values(deep, "contact.phone")).toEqual([]);

@@ -16,7 +16,7 @@ const repo = (now: () => Date = () => AT) =>
 
 const draft = {
   channel: "phone" as const,
-  contact: "+1 514 934 3300",
+  contact: "+1 514 555 0142",
   subject: null,
   body: "Hi, is the owner available?",
 };
@@ -29,7 +29,7 @@ describe("a draft is created unsent, and knows it", () => {
       leadId: "lead-1",
       channel: "phone",
       status: "draft",
-      contact: "+1 514 934 3300",
+      contact: "+1 514 555 0142",
       outcome: null,
       sentAt: null,
       createdAt: AT.toISOString(),

@@ -65,7 +65,7 @@ export function demoTradeFor(name: string, category: string): string {
   const fromHair = same(category, HAIR);
   if (!fromBeauty && !fromHair) return category;
 
-  // Digits separate words too: "514braids" is an area code and a trade.
+  // Digits separate words too: "438braids" is an area code and a trade.
   const folded = fold(name).replace(/\d+/g, " ");
   const named = NAMED.filter((entry) => entry.words.test(folded)).map((entry) => entry.trade);
   // Two trades in one name is a business that does both; it decides nothing.

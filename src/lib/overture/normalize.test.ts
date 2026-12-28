@@ -26,7 +26,7 @@ function place(over: Partial<OverturePlace> = {}): OverturePlace {
     categories: { primary: "hair_salon" },
     confidence: 0.5975598692893982,
     websites: null,
-    phones: ["+14388820352"],
+    phones: ["+14385550143"],
     addresses: [
       {
         freeform: "3886 Chem. d'Oka",
@@ -48,7 +48,7 @@ describe("a real row", () => {
       category: "Hair salon",
       city: "St-Joseph-du-Lac",
       address: "3886 Chem. d'Oka",
-      phone: "+14388820352",
+      phone: "+14385550143",
       website: null,
       rating: null,
       reviewCount: null,

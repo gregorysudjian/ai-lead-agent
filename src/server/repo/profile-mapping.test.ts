@@ -42,7 +42,7 @@ const facts = (): ProfileFacts => ({
   ...emptyProfileFacts(),
   "identity.name": [{ value: "Salon Milano", sourceId: "lead-snapshot", kind: "observed" }],
   "contact.phone": [
-    { value: "+1 514 271 3898", sourceId: "lead-snapshot", kind: "observed" },
+    { value: "+1 514 555 0147", sourceId: "lead-snapshot", kind: "observed" },
     { value: "+1 514 000 0000", sourceId: "site-1", kind: "stated" },
   ],
   "web.website": [{ value: "https://example.test/", sourceId: "site-1", kind: "observed" }],

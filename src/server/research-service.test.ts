@@ -71,7 +71,7 @@ const lead = (over: Partial<Lead["provider"]> = {}): Lead => ({
     category: "Barber shop",
     city: "Montreal",
     address: "151 Rue Beaubien Est",
-    phone: "+1 514 271 3898",
+    phone: "+1 514 555 0147",
     website: null,
     rating: null,
     reviewCount: null,
@@ -139,7 +139,7 @@ describe("the happy path", () => {
       sourceId: "lead-snapshot",
       kind: "observed",
     });
-    expect(profile.facts["contact.phone"][0].value).toBe("+1 514 271 3898");
+    expect(profile.facts["contact.phone"][0].value).toBe("+1 514 555 0147");
   });
 
   it("reports coverage for every area, even ones the researcher ignored", async () => {
@@ -296,7 +296,7 @@ describe("evidence from several sources is combined, never overwritten", () => {
     expect(phones).toHaveLength(2);
     expect(phones.map((o) => o.sourceId).sort()).toEqual(["lead-snapshot", "site-1"]);
     // Both values survive; neither replaced the other.
-    expect(phones.map((o) => o.value).sort()).toEqual(["+1 514 000 0000", "+1 514 271 3898"]);
+    expect(phones.map((o) => o.value).sort()).toEqual(["+1 514 000 0000", "+1 514 555 0147"]);
   });
 
   it("lists the discovery record first and the researcher's sources after", async () => {

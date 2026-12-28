@@ -5,7 +5,7 @@ import { demoTradeFor } from "./demo-trade";
 describe("demoTradeFor", () => {
   it("moves a catch-all beauty salon to the trade its name states", () => {
     expect(demoTradeFor("Coiffure Xena", "Beauty salon")).toBe("Hair salon");
-    expect(demoTradeFor("514braids", "Beauty salon")).toBe("Hair salon");
+    expect(demoTradeFor("438braids", "Beauty salon")).toBe("Hair salon");
     expect(demoTradeFor("Queen Braids Montréal", "Beauty salon")).toBe("Hair salon");
     expect(demoTradeFor("Ongles Chano", "Beauty salon")).toBe("Nail salon");
     expect(demoTradeFor("Aces Barber Shop", "Beauty salon")).toBe("Barber shop");

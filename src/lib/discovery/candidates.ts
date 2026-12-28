@@ -130,8 +130,8 @@ export interface DiscoveryCandidate {
 /**
  * Digits of a phone number, for exact comparison only.
  *
- * Formatting varies wildly between providers ("+1 514-844-4384" versus
- * "(514) 844-4384"), so the digits are the only comparable part. A leading
+ * Formatting varies wildly between providers ("+1 514-555-0141" versus
+ * "(514) 555-0141"), so the digits are the only comparable part. A leading
  * country code is NOT stripped: dropping it would make two different numbers
  * look equal, and this function exists to avoid exactly that kind of guess.
  */

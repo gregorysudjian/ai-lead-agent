@@ -47,8 +47,8 @@ const profile = (): BusinessProfile => ({
     ...emptyProfileFacts(),
     // One value expected: two observations here really do disagree.
     "contact.phone": [
-      { value: "+1 514 844 4384", sourceId: "lead-snapshot", kind: "observed" },
-      { value: "514844-4384", sourceId: "website-homepage", kind: "stated" },
+      { value: "+1 514 555 0141", sourceId: "lead-snapshot", kind: "observed" },
+      { value: "514555-0141", sourceId: "website-homepage", kind: "stated" },
     ],
     // Several values expected: three profiles, not three contradictions.
     "web.socialLink": [
@@ -98,9 +98,9 @@ describe("fields expecting several values are not shown as conflicts", () => {
 
   it("still shows a genuine conflict on a single-value field", () => {
     expect(text).toContain("recorded a different value");
-    expect(text).toContain("+1 514 844 4384");
+    expect(text).toContain("+1 514 555 0141");
     // The website's own statement is preferred for a contact detail.
-    expect(text).toContain("514844-4384");
+    expect(text).toContain("514555-0141");
   });
 });
 

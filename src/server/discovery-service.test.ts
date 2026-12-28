@@ -23,7 +23,7 @@ const business = (
   category: "Barber shop",
   city: "Montreal",
   address: "28 Avenue des Pins Est",
-  phone: "+1 514 844 4384",
+  phone: "+1 514 555 0141",
   website: null,
   rating: null,
   reviewCount: null,

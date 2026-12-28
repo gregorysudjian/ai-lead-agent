@@ -53,8 +53,8 @@ const ENDPOINT = "https://places.googleapis.com/v1/places:searchText";
  * photos: none of them could change the answer, and each is another SKU.
  *
  * The phone is requested in INTERNATIONAL format because our own records store
- * it that way. Google's national format ("(514) 844-4384") could never match
- * our "+1 514 844 4384" digit-for-digit, and the right fix is to compare like
+ * it that way. Google's national format ("(514) 555-0141") could never match
+ * our "+1 514 555 0141" digit-for-digit, and the right fix is to compare like
  * with like -- not to teach the match rule to ignore a country code.
  */
 const FIELD_MASK = [
@@ -212,7 +212,7 @@ export function createGoogleWebsiteLocator(
         name,
         address: readString(record.formattedAddress, 300),
         // The INTERNATIONAL format, deliberately. Our discovery records store
-        // "+1 514 844 4384"; Google's national format is "(514) 844-4384", and
+        // "+1 514 555 0141"; Google's national format is "(514) 555-0141", and
         // since the match rule never strips a country code, comparing those two
         // could never succeed. Comparing like with like is the fix -- loosening
         // the rule would have been the bug.

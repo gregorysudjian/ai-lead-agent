@@ -21,7 +21,7 @@ const input = (over: Partial<ResearchProviderInput> = {}): ResearchProviderInput
   category: "Barber shop",
   city: "Montreal",
   sourceLabel: "OpenStreetMap",
-  phone: "+1 514 271 3898",
+  phone: "+1 514 555 0147",
   address: "151 Rue Beaubien Est",
   website: null,
   ...over,
@@ -65,7 +65,7 @@ describe("it fabricates nothing", () => {
 
   it("returns no observations, because it has nothing to attribute them to", async () => {
     const result = await mockResearchProvider.research(
-      input({ website: "https://example.test", phone: "+1 514 271 3898" }),
+      input({ website: "https://example.test", phone: "+1 514 555 0147" }),
     );
     expect(result.observations).toEqual([]);
   });
@@ -81,7 +81,7 @@ describe("it fabricates nothing", () => {
     });
 
     expect(serialised).not.toContain("Salon Milano");
-    expect(serialised).not.toContain("271 3898");
+    expect(serialised).not.toContain("555 0147");
     expect(serialised).not.toContain("Beaubien");
   });
 

@@ -27,7 +27,7 @@ function business(
     category: "Barber shop",
     city: "Montreal",
     address: "28 Avenue des Pins Est",
-    phone: "+1 514 844 4384",
+    phone: "+1 514 555 0141",
     website: null,
     rating: null,
     reviewCount: null,
@@ -48,7 +48,7 @@ const group = (...businesses: DiscoveredBusiness[]) =>
 
 describe("phone digits are compared, never reformatted", () => {
   it("keeps only digits", () => {
-    expect(phoneDigits("+1 (514) 844-4384")).toBe("15148444384");
+    expect(phoneDigits("+1 (514) 555-0141")).toBe("15145550141");
   });
 
   it("refuses a string too short to be a number", () => {
@@ -57,9 +57,9 @@ describe("phone digits are compared, never reformatted", () => {
   });
 
   it("does not strip a country code", () => {
-    // Stripping it would make +1 514 844 4384 and 514 844 4384 look equal, and
+    // Stripping it would make +1 514 555 0141 and 514 555 0141 look equal, and
     // in the general case that is a different number, not the same one.
-    expect(phoneDigits("+15148444384")).not.toBe(phoneDigits("5148444384"));
+    expect(phoneDigits("+15145550141")).not.toBe(phoneDigits("5145550141"));
   });
 
   it("treats a missing number as missing", () => {

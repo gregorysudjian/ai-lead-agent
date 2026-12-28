@@ -25,7 +25,7 @@ const lead = (over: Partial<Lead["provider"]> = {}): Lead => ({
     category: "Barber shop",
     city: "Montreal",
     address: "1188 Rue Ontario Est",
-    phone: "+1 514 934 3300",
+    phone: "+1 514 555 0142",
     website: null,
     rating: null,
     reviewCount: null,
@@ -69,7 +69,7 @@ describe("without a profile, nothing changes", () => {
 
     expect(business).toMatchObject({
       name: "Crisp",
-      phone: "+1 514 934 3300",
+      phone: "+1 514 555 0142",
       address: "1188 Rue Ontario Est",
       socialLinks: [],
       openingHours: [],
@@ -94,7 +94,7 @@ describe("with a profile, the business's own material wins", () => {
 
   it("falls back to the lead for anything the profile lacks", () => {
     const business = deriveDemoSiteBusiness(lead(), profile({}));
-    expect(business.phone).toBe("+1 514 934 3300");
+    expect(business.phone).toBe("+1 514 555 0142");
     expect(business.address).toBe("1188 Rue Ontario Est");
   });
 

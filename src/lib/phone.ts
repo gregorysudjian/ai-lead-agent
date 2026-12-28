@@ -1,10 +1,10 @@
 /**
  * Displaying and dialling a phone number a provider gave us.
  *
- * Overture writes the same Montreal number as "+15149491792" in one row and
- * "5147255273" in the next. Shown raw, a list of them is unreadable and looks
+ * Overture writes the same Montreal number as "+15145550144" in one row and
+ * "5145550145" in the next. Shown raw, a list of them is unreadable and looks
  * careless; formatted once, they read the way a local expects:
- * "(514) 949-1792".
+ * "(514) 555-0144".
  *
  * Only North American numbers are reformatted, and only when they are
  * unambiguously that: ten digits, or eleven starting with 1. Anything else is
@@ -21,7 +21,7 @@ function nanpDigits(raw: string): string | null {
   return null;
 }
 
-/** "(514) 949-1792", or the original text when it is not a plain NANP number. */
+/** "(514) 555-0144", or the original text when it is not a plain NANP number. */
 export function formatPhone(raw: string): string {
   // An extension or several numbers in one field: show it as given.
   if (/[a-z]|[,;/]/i.test(raw)) return raw.trim();

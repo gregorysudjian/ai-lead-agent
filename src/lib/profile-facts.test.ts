@@ -25,7 +25,7 @@ const lead = (over: Partial<Lead["provider"]> = {}): Lead => ({
     category: "Barber shop",
     city: "Montreal",
     address: "151 Rue Beaubien Est",
-    phone: "+1 514 271 3898",
+    phone: "+1 514 555 0147",
     website: null,
     rating: null,
     reviewCount: null,
@@ -71,7 +71,7 @@ describe("lead-derived observations", () => {
       { field: "identity.name", value: "Salon Milano", sourceId: "lead-snapshot", kind: "observed" },
       { field: "identity.category", value: "Barber shop", sourceId: "lead-snapshot", kind: "observed" },
       { field: "identity.city", value: "Montreal", sourceId: "lead-snapshot", kind: "observed" },
-      { field: "contact.phone", value: "+1 514 271 3898", sourceId: "lead-snapshot", kind: "observed" },
+      { field: "contact.phone", value: "+1 514 555 0147", sourceId: "lead-snapshot", kind: "observed" },
       { field: "contact.address", value: "151 Rue Beaubien Est", sourceId: "lead-snapshot", kind: "observed" },
     ]);
   });
@@ -156,7 +156,7 @@ describe("what a researcher is allowed to see", () => {
   it("includes contact values, which a researcher legitimately needs", () => {
     // Unlike the analysis input: a researcher matches directory records on a
     // phone number and fetches the website it was given.
-    expect(input.phone).toBe("+1 514 271 3898");
+    expect(input.phone).toBe("+1 514 555 0147");
     expect(input.website).toBe("https://example.test");
   });
 

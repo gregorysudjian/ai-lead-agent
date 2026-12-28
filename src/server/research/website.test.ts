@@ -15,7 +15,7 @@ const input = (over: Partial<ResearchProviderInput> = {}): ResearchProviderInput
   category: "Barber shop",
   city: "Montreal",
   sourceLabel: "OpenStreetMap",
-  phone: "+1 514 271 3898",
+  phone: "+1 514 555 0147",
   address: "151 Rue Beaubien Est",
   website: "https://salon.example/",
   ...over,

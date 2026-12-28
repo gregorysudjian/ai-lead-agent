@@ -19,7 +19,7 @@ const lead = (over: Partial<Lead["provider"]> = {}): Lead => ({
     category: "Barber shop",
     city: "Montreal",
     address: "1188 Rue Ontario Est",
-    phone: "+1 514 934 3300",
+    phone: "+1 514 555 0142",
     website: null,
     rating: null,
     reviewCount: null,
@@ -80,7 +80,7 @@ describe("the contact sheet gathers every way we could reach a business", () => 
     const sheet = buildContactSheet(lead(), null);
 
     expect(sheet.points).toEqual([
-      { channel: "phone", value: "+1 514 934 3300", origin: "discovery", sourceLabel: "Discovery record" },
+      { channel: "phone", value: "+1 514 555 0142", origin: "discovery", sourceLabel: "Discovery record" },
       { channel: "in-person", value: "1188 Rue Ontario Est", origin: "discovery", sourceLabel: "Discovery record" },
     ]);
     expect(sheet.missing).toEqual(["email", "social"]);
@@ -99,7 +99,7 @@ describe("the contact sheet gathers every way we could reach a business", () => 
     const phones = sheet.points.filter((p) => p.channel === "phone");
     expect(phones[0]).toMatchObject({ value: "+1 514 000 0000", origin: "website" });
     // The directory's number is still offered -- it is another way to try.
-    expect(phones.map((p) => p.value)).toContain("+1 514 934 3300");
+    expect(phones.map((p) => p.value)).toContain("+1 514 555 0142");
   });
 
   it("lists every social profile, because they are not alternatives", () => {
@@ -123,7 +123,7 @@ describe("the contact sheet gathers every way we could reach a business", () => 
       lead(),
       profile({
         "contact.phone": [
-          { value: "+1 514 934 3300", sourceId: "website-homepage", kind: "stated" },
+          { value: "+1 514 555 0142", sourceId: "website-homepage", kind: "stated" },
         ],
       }),
     );
@@ -136,7 +136,7 @@ describe("the contact sheet gathers every way we could reach a business", () => 
       lead(),
       profile({
         "contact.email": [
-          { value: "hello@crispmtl.com", sourceId: "website-homepage", kind: "stated" },
+          { value: "hello@salon.example", sourceId: "website-homepage", kind: "stated" },
         ],
       }),
     );
@@ -226,7 +226,7 @@ describe("a draft says only what we can defend", () => {
 
   it("attaches the contact it would use for that channel", () => {
     const draft = composeOutreachDraft(lead(), buildContactSheet(lead(), null), "phone");
-    expect(draft.contact).toBe("+1 514 934 3300");
+    expect(draft.contact).toBe("+1 514 555 0142");
 
     // No email anywhere, so the draft honestly carries no contact.
     expect(composeOutreachDraft(lead(), buildContactSheet(lead(), null), "email").contact).toBeNull();

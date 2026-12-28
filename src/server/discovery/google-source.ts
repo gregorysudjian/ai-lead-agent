@@ -187,8 +187,8 @@ export function normalizeGooglePlace(
     city: context.cityLabel,
     address: readString(record.formattedAddress, 300),
     // International format, so it is comparable with what OpenStreetMap
-    // records store. Google's national format ("(514) 844-4384") and OSM's
-    // international one ("+1 514 844 4384") never match digit-for-digit, and
+    // records store. Google's national format ("(514) 555-0141") and OSM's
+    // international one ("+1 514 555 0141") never match digit-for-digit, and
     // the match rule must not strip a country code to paper over that.
     phone: readString(record.internationalPhoneNumber, 50),
     website: readWebsite(record.websiteUri),
