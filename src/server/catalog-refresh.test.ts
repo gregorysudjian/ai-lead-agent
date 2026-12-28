@@ -94,7 +94,12 @@ describe("refreshCatalog", () => {
   });
 
   it("marks the run failed, rather than leaving it 'running', when the refresh throws", async () => {
-    const catalog = createCatalogRepository(new InMemoryCatalogTableGateway());
+    // A clock that always moves on: two runs opened in the same millisecond
+    // tie on start time, and "the latest run" would then be a coin toss.
+    let tick = Date.parse(AT);
+    const catalog = createCatalogRepository(new InMemoryCatalogTableGateway(), {
+      now: () => new Date((tick += 1000)),
+    });
     await refreshCatalog(extract([record({})], "2026-09-16.0"), { catalog, leads: leadsRepo([]) });
 
     const quiet = vi.spyOn(console, "error").mockImplementation(() => undefined);
