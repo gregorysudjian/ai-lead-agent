@@ -4,23 +4,11 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
 import { RECOMMENDED_SITE_TYPE_LABELS, type Analysis } from "@/lib/analysis";
+import { engineLabel } from "@/lib/engine-label";
 
 import { BUTTON_PRIMARY, BUTTON_SECONDARY, Badge, Card, Disclosure, SectionHeading } from "./ui/primitives";
 import { Timestamp } from "./ui/timestamp";
 import { GUEST_DISABLED_TITLE, useIsGuest } from "./viewer";
-
-/**
- * Display names for analysers. Unknown names fall through to the raw value
- * rather than being guessed at, so a stored analysis is never mislabelled.
- */
-const ANALYSER_LABELS: Record<string, string> = {
-  mock: "Mock analyser",
-  anthropic: "Claude (Anthropic)",
-};
-
-function analyserLabel(name: string): string {
-  return ANALYSER_LABELS[name] ?? name;
-}
 
 /**
  * The website-strategy workspace for one lead.
@@ -40,8 +28,8 @@ export function AnalysisPanel({
   analyses: Analysis[];
   /**
    * The analyser a NEW run would use. Provenance for an analysis already
-   * stored comes from that record's own `provider`, never from this -- a mock
-   * analysis stays labelled mock after the configuration changes.
+   * stored comes from that record's own `provider`, never from this -- a rule-based
+   * analysis stays labelled rule-based after the configuration changes.
    */
   configuredProvider: { name: string; model: string };
 }) {
@@ -100,7 +88,7 @@ export function AnalysisPanel({
                 : `A new run uses ${configuredProvider.model}`
             }
           >
-            {analyserLabel(configuredProvider.name)}
+            {engineLabel(configuredProvider.name)}
           </Badge>
           <button type="button" onClick={handleAnalyse} disabled={busy || guest} title={guest ? GUEST_DISABLED_TITLE : undefined} className={BUTTON_PRIMARY}>
             {busy ? "Analyzing…" : analyses.length > 0 ? "Re-analyze" : "Analyze business"}
@@ -271,8 +259,8 @@ function AnalysisView({ analysis }: { analysis: Analysis }) {
           {/* Provenance comes from the stored record, so it stays accurate after
               the configured analyser changes. */}
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Generated <Timestamp iso={analysis.createdAt} /> by{" "}
-            {analyserLabel(analysis.provider.name)} ({analysis.provider.model}) from a provider
+            Generated <Timestamp iso={analysis.createdAt} /> ·{" "}
+            {engineLabel(analysis.provider.name)} ({analysis.provider.model}) · from a provider
             snapshot fetched <Timestamp iso={facts.snapshotFetchedAt} />.
           </p>
         </div>

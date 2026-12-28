@@ -7,6 +7,7 @@ import { useState, useTransition } from "react";
 import { DIRECTIONS } from "@/lib/demo-design/directions";
 import { DEMO_THEME_LABELS, type DemoSite } from "@/lib/demo-site";
 import { formatTimestamp } from "@/lib/format";
+import { engineLabel } from "@/lib/engine-label";
 
 import { BUTTON_PRIMARY, BUTTON_SECONDARY, Badge, Card, LINK, SectionHeading } from "./ui/primitives";
 import { Timestamp } from "./ui/timestamp";
@@ -108,11 +109,11 @@ export function DemoPanel({
             tone={generator.name === "mock" ? "amber" : "indigo"}
             title={
               generator.name === "mock"
-                ? "Deterministic rule-based generator; no language model is connected"
+                ? "No language model is connected; a new demo is rule-based"
                 : `A new demo uses ${generator.model}`
             }
           >
-            {generator.name === "mock" ? "Mock generator" : generator.name}
+            {engineLabel(generator.name)}
           </Badge>
           {latestDemo ? (
             <button
@@ -132,7 +133,7 @@ export function DemoPanel({
             title={
               latestAnalysis === null
                 ? "Run an analysis before generating a demo site"
-                : `Built from the strategy of ${formatTimestamp(latestAnalysis.createdAt)}, using ${generator.name} (${generator.model})`
+                : `Built from the strategy of ${formatTimestamp(latestAnalysis.createdAt)}, ${engineLabel(generator.name)} (${generator.model})`
             }
             className={BUTTON_PRIMARY}
           >
@@ -172,7 +173,7 @@ export function DemoPanel({
               <p className="text-sm font-medium">Latest demo</p>
               <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
                 {lookOf(latestDemo)} · generated{" "}
-                <Timestamp iso={latestDemo.createdAt} /> by {latestDemo.generator.name} (
+                <Timestamp iso={latestDemo.createdAt} /> · {engineLabel(latestDemo.generator.name)} (
                 {latestDemo.generator.model})
               </p>
             </div>
@@ -194,7 +195,7 @@ export function DemoPanel({
               >
                 <span>
                   <Timestamp iso={demo.createdAt} /> · {lookOf(demo)} ·{" "}
-                  {demo.generator.name} ({demo.generator.model})
+                  {engineLabel(demo.generator.name)} ({demo.generator.model})
                 </span>
                 <Link
                   href={`/demos/${demo.id}`}

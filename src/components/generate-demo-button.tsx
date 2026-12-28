@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
 
+import { engineLabel } from "@/lib/engine-label";
 import { BUTTON_PRIMARY, BUTTON_SECONDARY, Card, INPUT, FOCUS_RING } from "./ui/primitives";
 import { GUEST_DISABLED_TITLE, useIsGuest } from "./viewer";
 
@@ -200,7 +201,7 @@ export function GenerateDemoButton({
       </ul>
 
       <p className="mt-4 border-t border-slate-200 pt-3 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
-        Uses {generator.name} ({generator.model}). A business with no analysis yet is
+        Generator: {engineLabel(generator.name)} ({generator.model}). A business with no analysis yet is
         analysed first. Nothing is published and nothing is sent to the business.
       </p>
     </Card>

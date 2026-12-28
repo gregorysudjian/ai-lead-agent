@@ -1,3 +1,4 @@
+import { engineLabel } from "@/lib/engine-label";
 import { analysisProviderName, leadRepositoryName, websiteLookupName } from "@/server/env";
 
 import { Badge, type BadgeTone } from "./ui/primitives";
@@ -20,10 +21,7 @@ const STORE_LABELS: Record<string, { label: string; tone: BadgeTone }> = {
   supabase: { label: "Supabase", tone: "emerald" },
 };
 
-const ANALYSER_LABELS: Record<string, { label: string; tone: BadgeTone }> = {
-  mock: { label: "Mock", tone: "amber" },
-  anthropic: { label: "Claude (Anthropic)", tone: "indigo" },
-};
+const ANALYSER_TONES: Record<string, BadgeTone> = { mock: "amber", anthropic: "indigo" };
 
 function safely(read: () => string): string {
   try {
@@ -40,7 +38,6 @@ export function SystemStatus() {
   const lookup = safely(websiteLookupName);
 
   const storeInfo = STORE_LABELS[store] ?? { label: store, tone: "rose" as BadgeTone };
-  const analyserInfo = ANALYSER_LABELS[analyser] ?? { label: analyser, tone: "rose" as BadgeTone };
 
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-600 dark:text-slate-400">
@@ -51,7 +48,7 @@ export function SystemStatus() {
         Business data: <Badge tone="emerald">Overture Maps · monthly</Badge>
       </span>
       <span className="flex items-center gap-1.5">
-        Analysis: <Badge tone={analyserInfo.tone}>{analyserInfo.label}</Badge>
+        Analysis: <Badge tone={ANALYSER_TONES[analyser] ?? "rose"}>{engineLabel(analyser)}</Badge>
       </span>
       <span className="flex items-center gap-1.5">
         Website lookup:{" "}

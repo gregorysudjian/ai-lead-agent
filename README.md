@@ -2,10 +2,15 @@
 
 [![CI](https://github.com/gregorysudjian/ai-lead-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/gregorysudjian/ai-lead-agent/actions/workflows/ci.yml)
 
-An AI-assisted lead generation tool for a web design business. It discovers
+A lead generation tool for a web design business. It discovers
 local businesses through legitimate APIs, stores them as leads, flags the ones
 with no website listed, ranks them, and helps draft personalised outreach and
 demo sites.
+
+**The analysis and the demo sites are rule-based, not AI.** They are written by
+deterministic, tested code. A Claude integration for both is written and tested
+with simulated responses, but it is not enabled and has never run on a real
+business.
 
 A human reviews and approves everything. **There is no send implementation and
 there never will be one** -- see [Hard rules](#hard-rules).
@@ -17,7 +22,8 @@ phone numbers are hidden, and nothing can be changed.
 
 Built with Next.js 16 (App Router), React 19, strict TypeScript, Tailwind CSS 4
 and Supabase/PostgreSQL. Hosted on Vercel; every push to `main` runs CI and
-deploys. More than 2,200 automated tests.
+deploys. More than 2,200 automated tests. Developed with
+[Claude Code](https://claude.com/claude-code).
 
 ---
 
@@ -34,12 +40,12 @@ Business  ->  Lead  ->  BusinessProfile  ->  Analysis  ->  DemoSite
 | **Business** | One entry in the **business catalog**: every hair and beauty business on the island of Montreal, refreshed from Overture Maps. Searching reads the catalog and never creates a lead. |
 | **Lead** | A business the operator chose, with **Add to leads**. Application-owned fields (`id`, `status`, notes) are kept structurally apart from the provider snapshot under `lead.provider`. |
 | **BusinessProfile** | Sourced facts gathered by fetching the business's own public homepage. Every fact carries a `sourceId`, so "where did we learn this?" always has an answer. Append-only. |
-| **Analysis** | Proposals about what the business needs. Never confused with evidence. |
+| **Analysis** | Rule-based proposals about what the business needs. Never confused with evidence. |
 | **DemoSite** | A generated sample website, previewed internally. Every displayed *fact* comes from application code, never from the generator. Sections we cannot evidence carry realistic placeholder copy, marked as sample. |
 
-Ranking is a **pure, deterministic, unit-tested function** of known fields. AI
-is used for qualitative analysis and copy generation only, never for ranking
-maths.
+Ranking is a **pure, deterministic, unit-tested function** of known fields.
+If the Claude integration is ever enabled, it may write analysis and copy only,
+never ranking maths.
 
 ---
 
@@ -72,7 +78,8 @@ npm run dev
 Open http://localhost:3000 and sign in with `AUTH_PASSWORD`.
 
 Out of the box every provider is a **mock**: no network calls, no API keys, no
-spend. The whole pipeline works offline.
+spend. The whole pipeline works offline. For analysis and demos, `mock` is the
+rule-based engine the live app uses.
 
 ### Commands
 
@@ -332,7 +339,8 @@ municipality in Quebec as well as the city in Texas.
 
 `src/server/rate-limit.ts` governs every route that reaches a third party or
 spends money -- search and discovery (Overpass, Google), research (a business's
-own server), analysis and demo generation (Claude) -- plus sign-in attempts.
+own server), analysis and demo generation (paid if Claude is
+enabled) -- plus sign-in attempts.
 
 The counters are **in-process memory**. On Vercel that means per-instance and
 reset on cold start, so this is a governor on accidents and runaway retry
@@ -359,8 +367,8 @@ money. The short version:
 | `OVERPASS_API_URL` | public instance | Shared community infrastructure |
 | `RESEARCH_PROVIDER` | `mock` | `website` makes real outbound requests |
 | `WEBSITE_LOOKUP` | `off` | **Paid** per lead when set to `google` |
-| `ANALYSIS_PROVIDER` | `mock` | **Paid** when `anthropic` |
-| `DEMO_PROVIDER` | `mock` | **Paid** when `anthropic`; `mock` writes the copy for free |
+| `ANALYSIS_PROVIDER` | `mock` | `mock` is the free rule-based engine; `anthropic` (Claude) is **paid** and not enabled |
+| `DEMO_PROVIDER` | `mock` | `mock` is the free rule-based engine; `anthropic` (Claude) is **paid** and not enabled |
 | `LEAD_REPOSITORY` | `json` | json, supabase. `json` is development-only |
 | `GUEST_ACCESS` | on | `off` removes the read-only guest login |
 
@@ -407,8 +415,8 @@ src/
     auth/       Session, password, DAL, coverage guard
     places/     Discovery providers (mock, OSM)
     research/   Safe fetch, robots, HTML extraction
-    analysis/   Mock and Anthropic analysers
-    demo/       Mock and Anthropic demo generators
+    analysis/   Rule-based analyser, and a Claude one (not enabled)
+    demo/       Rule-based demo generator, and a Claude one (not enabled)
     repo/       Repository interfaces, JSON and Supabase implementations
   proxy.ts      Optimistic auth redirect (NOT the security boundary)
 supabase/
