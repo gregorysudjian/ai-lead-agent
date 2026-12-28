@@ -214,6 +214,8 @@ describe("the existing pipelines are untouched by this phase", () => {
       join("server", "research"),
       join("server", "demo-service"),
       join("server", "outreach-service"),
+      // Builds made-up profiles in memory for a guest; opens no store.
+      join("server", "guest", "samples"),
       join("server", "repo", "profile-"),
       join("server", "repo", "index.ts"),
       join("components", "research-panel"),

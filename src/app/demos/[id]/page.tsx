@@ -10,8 +10,7 @@ import { DEMO_THEME_LABELS } from "@/lib/demo-site";
 import { sampleSectionLabels } from "@/lib/demo-sample-policy";
 import { Timestamp } from "@/components/ui/timestamp";
 import { isGuest, requireSession } from "@/server/auth";
-import { sharesForDemo } from "@/server/share-service";
-import { getDemoSiteRepository } from "@/server/repo";
+import { demoFor, sharesFor } from "@/server/viewer-data";
 
 /**
  * Internal preview of one generated demo site.
@@ -39,9 +38,9 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 
   // Guarded too: metadata renders the business name into the document title,
   // which is a real disclosure even when the body below never renders.
-  await requireSession();
+  const session = await requireSession();
   try {
-    const demo = await getDemoSiteRepository().findById(id);
+    const demo = await demoFor(session, id);
     // `absolute` so the tab reads as the proposed site rather than carrying
     // the dashboard's " | Lead Finder" suffix onto a customer-facing mock.
     if (demo) return { title: { absolute: demo.spec.business.name } };
@@ -69,7 +68,7 @@ export default async function DemoPreviewPage({
 
   let demo;
   try {
-    demo = await getDemoSiteRepository().findById(id);
+    demo = await demoFor(session, id);
   } catch (error) {
     console.error(`[demo ${id}] could not read demo store:`, error);
     throw new Error("Could not load this demo site.");
@@ -90,10 +89,10 @@ export default async function DemoPreviewPage({
   // the panel fetching its own API. A share store failure must not take the
   // preview down with it: the demo is still viewable, there is just no way to
   // hand it out until the store comes back.
-  let shares: Awaited<ReturnType<typeof sharesForDemo>> = [];
+  let shares: Awaited<ReturnType<typeof sharesFor>> = [];
   if (!guest) {
     try {
-      shares = await sharesForDemo(demo.id);
+      shares = await sharesFor(session, demo.id);
     } catch (error) {
       console.error(`[demo ${id}] could not read share links:`, error);
     }
@@ -107,7 +106,7 @@ export default async function DemoPreviewPage({
         <div className="mx-auto flex w-full max-w-7xl flex-col gap-3 px-4 py-3 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-xs">
             <span className="rounded bg-amber-400 px-1.5 py-0.5 font-semibold tracking-wide text-slate-900 uppercase">
-              Internal preview
+              {guest ? "Sample demo" : "Internal preview"}
             </span>
             <span className="truncate font-medium text-slate-100">{business.name}</span>
             <span className="text-slate-400">
@@ -138,6 +137,7 @@ export default async function DemoPreviewPage({
           {/* The honesty lives here, in our chrome, where a generator cannot
               reach it -- rather than being sprinkled through the mock copy. */}
           <p className="text-[11px] leading-relaxed text-slate-400">
+            {guest ? "Sample data: this business is made up. " : null}
             Draft proposal. Business name, phone and address are copied from the lead
             record. Nothing on this page was supplied or approved by the business.
             {business.websiteListed

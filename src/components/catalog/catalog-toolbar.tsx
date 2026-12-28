@@ -7,6 +7,7 @@ import { catalogHref, type CatalogQuery, type LeadsFilter, type SortOrder } from
 import { CATALOG_TRADE_GROUPS, TRADE_PLURALS } from "@/lib/catalog/trades";
 
 import { BUTTON_SECONDARY, Card, FOCUS_RING, INPUT } from "../ui/primitives";
+import { useIsGuest } from "../viewer";
 
 /**
  * The catalog's search controls.
@@ -72,6 +73,7 @@ export function CatalogToolbar({
   goneCount: number;
 }) {
   const router = useRouter();
+  const guest = useIsGuest();
   const [pending, startTransition] = useTransition();
 
   /**
@@ -236,21 +238,27 @@ export function CatalogToolbar({
           ))}
         </select>
 
-        <label htmlFor="catalog-leads" className="sr-only">
-          Your leads
-        </label>
-        <select
-          id="catalog-leads"
-          value={query.leads}
-          onChange={(event) => go({ leads: event.target.value as LeadsFilter })}
-          className={SELECT}
-        >
-          {LEADS.map((option) => (
-            <option key={option.id} value={option.id}>
-              {option.label}
-            </option>
-          ))}
-        </select>
+        {/* A guest is never told which businesses are leads, so there is
+            nothing for this to filter. The server ignores it for them too. */}
+        {guest ? null : (
+          <>
+            <label htmlFor="catalog-leads" className="sr-only">
+              Your leads
+            </label>
+            <select
+              id="catalog-leads"
+              value={query.leads}
+              onChange={(event) => go({ leads: event.target.value as LeadsFilter })}
+              className={SELECT}
+            >
+              {LEADS.map((option) => (
+                <option key={option.id} value={option.id}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </>
+        )}
 
         <div role="group" aria-label="Show only" className="flex flex-wrap gap-2">
           <Toggle on={query.noWebsite} onClick={() => go({ noWebsite: !query.noWebsite })}>

@@ -20,7 +20,7 @@ export function GuestButton() {
         {pending ? "Opening…" : "Continue as guest"}
       </button>
       <p className="text-center text-xs text-slate-500 dark:text-slate-400">
-        Look around every page. Nothing can be changed.
+        Look around with sample leads. Nothing can be changed.
       </p>
       {state.error ? (
         <p role="alert" className="text-center text-sm text-red-700 dark:text-red-300">

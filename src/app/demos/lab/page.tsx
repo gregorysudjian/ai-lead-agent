@@ -8,7 +8,7 @@ import { asLocale } from "@/components/demo/v2/words";
 import { sampleSectionLabels } from "@/lib/demo-sample-policy";
 import { contentFor } from "@/lib/demo-site";
 import { requireSession } from "@/server/auth";
-import { labDemoForBusiness } from "@/server/demo-lab";
+import { labDemoFor } from "@/server/viewer-data";
 
 /**
  * The demo lab: the website generation would produce for one catalog
@@ -46,7 +46,7 @@ function labHref(businessId: string, variant: number, lang: string, renderer: st
 }
 
 export default async function DemoLabPage({ searchParams }: { searchParams: Promise<Params> }) {
-  await requireSession();
+  const session = await requireSession();
 
   const params = await searchParams;
   const businessId = one(params, "business");
@@ -57,7 +57,7 @@ export default async function DemoLabPage({ searchParams }: { searchParams: Prom
   const locale = asLocale(one(params, "lang"));
   const v1 = one(params, "renderer") === "v1";
 
-  const lab = await labDemoForBusiness(businessId, variant);
+  const lab = await labDemoFor(session, businessId, variant);
   if (lab === null) notFound();
 
   const { business, spec, design } = lab;

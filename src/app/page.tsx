@@ -23,9 +23,9 @@ import { catalogHref, DEFAULT_QUERY } from "@/lib/catalog/search";
 import { formatTimestamp } from "@/lib/format";
 import { CATALOG_TRADE_KEYS, TRADE_PLURALS } from "@/lib/catalog/trades";
 import { rankLeads } from "@/lib/scoring";
-import { requireSession } from "@/server/auth";
-import { catalogPage } from "@/server/catalog-service";
-import { loadLeads } from "@/server/leads-page-data";
+import { SampleNotice } from "@/components/sample-notice";
+import { isGuest, requireSession, type SessionPayload } from "@/server/auth";
+import { catalogPageFor, leadsFor } from "@/server/viewer-data";
 
 /**
  * Dashboard: what to do next, then where to find more.
@@ -52,7 +52,7 @@ const n = (value: number) => value.toLocaleString("en-CA");
 
 export default async function DashboardPage() {
   // The authorization boundary for this page.
-  await requireSession();
+  const session = await requireSession();
 
   return (
     <div className="space-y-6">
@@ -62,11 +62,11 @@ export default async function DashboardPage() {
       />
 
       <Suspense fallback={<LeadsOverviewSkeleton />}>
-        <LeadsOverview />
+        <LeadsOverview session={session} />
       </Suspense>
 
       <Suspense fallback={<CatalogOverviewSkeleton />}>
-        <CatalogOverview />
+        <CatalogOverview session={session} />
       </Suspense>
 
       <footer className="border-t border-slate-200 pt-4 dark:border-slate-800">
@@ -77,8 +77,8 @@ export default async function DashboardPage() {
 }
 
 /** The work: new leads worth opening first, and the lead list at a glance. */
-async function LeadsOverview() {
-  const { leads, loadFailed } = await loadLeads("dashboard");
+async function LeadsOverview({ session }: { session: SessionPayload }) {
+  const { leads, loadFailed } = await leadsFor(session, "dashboard");
 
   if (loadFailed) {
     return (
@@ -102,6 +102,11 @@ async function LeadsOverview() {
 
   return (
     <div className="grid gap-4 lg:grid-cols-3">
+      {isGuest(session) ? (
+        <div className="lg:col-span-3">
+          <SampleNotice what="These leads are made-up businesses, shown so you can see how the page works." />
+        </div>
+      ) : null}
       <Card as="section" className="p-5 lg:col-span-2">
         <SectionHeading
           title="Next up"
@@ -173,10 +178,10 @@ async function LeadsOverview() {
 }
 
 /** The catalog's entry point: a search box, the trades, and one line of numbers. */
-async function CatalogOverview() {
+async function CatalogOverview({ session }: { session: SessionPayload }) {
   let page;
   try {
-    page = await catalogPage(DEFAULT_QUERY);
+    page = await catalogPageFor(session, DEFAULT_QUERY);
   } catch (error) {
     console.error("[dashboard] could not read the catalog:", error);
     return (

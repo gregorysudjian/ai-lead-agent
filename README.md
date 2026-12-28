@@ -12,7 +12,8 @@ there never will be one** -- see [Hard rules](#hard-rules).
 
 **Live:** [ai-lead-agent-lac.vercel.app](https://ai-lead-agent-lac.vercel.app)
 -- press **Continue as guest** to look around; no password needed. Guests see
-every page and can change nothing.
+the business list, the ranking and sample demo sites. Leads are made-up samples,
+phone numbers are hidden, and nothing can be changed.
 
 Built with Next.js 16 (App Router), React 19, strict TypeScript, Tailwind CSS 4
 and Supabase/PostgreSQL. Hosted on Vercel; every push to `main` runs CI and
@@ -123,7 +124,10 @@ Single-operator: one password, one session cookie, no user database.
   `httpOnly`, `sameSite=lax`, `secure` in production, and lasts 7 days.
 - **Continue as guest** issues a one-day, read-only session. Every write is a
   route handler, and the API guard answers a guest with 403 before any handler
-  runs. `GUEST_ACCESS=off` turns it off.
+  runs. The operator's leads, notes, messages, demos and all phone numbers never
+  leave the server for a guest: pages read data only through
+  `src/server/viewer-data.ts`, which returns made-up samples instead of opening
+  the private stores. `GUEST_ACCESS=off` turns guest access off.
 - Because sessions are stateless, **there is nothing server-side to revoke.**
   Rotating `SESSION_SECRET` invalidates every outstanding session at once, and
   that is the only way to do it.

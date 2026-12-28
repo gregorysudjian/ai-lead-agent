@@ -84,7 +84,7 @@ export function mergeCoverage(
 }
 
 /** File a flat list of observation drafts into the fact set. */
-function fileObservations(drafts: ObservationDraft[]): ProfileFacts {
+export function fileObservations(drafts: ObservationDraft[]): ProfileFacts {
   const facts = emptyProfileFacts();
   for (const draft of drafts) {
     facts[draft.field].push({

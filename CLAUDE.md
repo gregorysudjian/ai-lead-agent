@@ -303,18 +303,31 @@ hours, and place ID -> flag the ones with no website.
   it to `PUBLIC_PREFIXES` in `proxy.ts` AND to the allow-list in
   `auth-coverage.test.ts`, which is the visible diff that makes it reviewable.
 
-- **A read-only guest sees every page and changes nothing.** The operator
+- **A read-only guest changes nothing and never receives private work.** The operator
   asked (2026-09-16) for recruiters to open the live app without the
   password. "Continue as guest" on the login page issues a real signed
   session whose subject is `guest` (a day long, rate-limited, switched off by
   `GUEST_ACCESS=off`). The lock is one fact kept true: every write is a route
   handler, and `requireApiSession()` answers a guest with 403 before any
-  handler runs (`server/auth/access.ts`). Pages read the repository directly,
+  handler runs (`server/auth/access.ts`). Pages never call the API,
   so a guest loses no page by that. `auth-coverage.test.ts` fails a new
   Server Action outside the login page, because an action would be a write
   path around the API guard. Disabled buttons (`useIsGuest`) are courtesy,
   not the lock. A demo's share links are never read for a guest, because a
   link IS access to that demo.
+
+  The operator then asked (2026-12-28) that a guest never receive their leads,
+  notes, messages, stored demos or ANY phone number. That is decided where data
+  is read, not in markup: every page reads through `server/viewer-data.ts`,
+  which takes the session first. For a guest the private stores are not opened;
+  made-up "Exemple" leads (`server/guest/samples.ts`, no phone, not even a fake
+  one) stand in, labelled as samples, and any real lead or demo id is a 404
+  like an unknown one. Catalog rows are redacted in two steps
+  (`lib/guest/redact.ts`): `leadId` and numbers written into names, addresses
+  and links go BEFORE search, so no filter, count or query reveals them; the
+  phone field goes AFTER scoring, so the ranking stays true. Numbers really do
+  hide in links ("5145550123.pj.ca"). `guest-privacy.test.ts` fails a page that
+  imports a store or service directly. `/s/[token]` is unaffected.
 
 - **Two discovery datasets, kept apart and kept honest.** OpenStreetMap is
   queried live per search through Overpass, which is shared community

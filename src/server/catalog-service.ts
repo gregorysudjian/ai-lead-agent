@@ -57,8 +57,14 @@ export interface CatalogPage {
  * Throws when the catalog cannot be read. The page shows that as an error,
  * never as an empty catalog -- "no businesses" and "could not load" lead to
  * opposite conclusions.
+ *
+ * `prepare` changes every row BEFORE the search, so what it removes cannot be
+ * filtered on, counted or found. The guest view uses it; see `viewer-data.ts`.
  */
-export async function catalogPage(query: CatalogQuery): Promise<CatalogPage> {
+export async function catalogPage(
+  query: CatalogQuery,
+  prepare?: (business: CatalogBusiness) => CatalogBusiness,
+): Promise<CatalogPage> {
   const catalog = getCatalogRepository();
   const [businesses, runs] = await Promise.all([
     catalogRows(),
@@ -75,7 +81,7 @@ export async function catalogPage(query: CatalogQuery): Promise<CatalogPage> {
   const attention = newest !== null && newest.state !== "complete" ? newest : null;
 
   return {
-    result: searchCatalog(businesses, query),
+    result: searchCatalog(prepare ? businesses.map(prepare) : businesses, query),
     lastRefresh,
     attention,
     refreshStalled: refreshLooksStalled(lastRefresh?.finishedAt ?? lastRefresh?.startedAt ?? null, Date.now()),

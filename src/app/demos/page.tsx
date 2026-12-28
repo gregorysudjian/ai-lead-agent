@@ -16,11 +16,12 @@ import {
   PageHeader,
 } from "@/components/ui/primitives";
 import { Timestamp } from "@/components/ui/timestamp";
-import { recentDemoSites } from "@/server/demo-service";
 import { getDemoSiteProvider } from "@/server/demo";
-import { loadLeads } from "@/server/leads-page-data";
 import { GenerateDemoButton, type DemoCandidate } from "@/components/generate-demo-button";
-import { requireSession } from "@/server/auth";
+import { SampleNotice } from "@/components/sample-notice";
+import type { DemoSite } from "@/lib/demo-site";
+import { isGuest, requireSession } from "@/server/auth";
+import { demosFor, leadsFor } from "@/server/viewer-data";
 
 /**
  * Every stored demo site, newest first.
@@ -36,12 +37,12 @@ export const metadata = { title: "Demo Sites" };
 export default async function DemosPage() {
   // The authorization boundary for this page. Proxy already redirected a
   // visitor with no cookie; this is the check that actually verifies one.
-  await requireSession();
-  let demos: Awaited<ReturnType<typeof recentDemoSites>> = [];
+  const session = await requireSession();
+  let demos: DemoSite[] = [];
   let loadFailed = false;
 
   try {
-    demos = await recentDemoSites();
+    demos = await demosFor(session);
   } catch (error) {
     console.error("[demos] could not read demo sites:", error);
     loadFailed = true;
@@ -49,7 +50,7 @@ export default async function DemosPage() {
 
   // Businesses to offer in the picker. Read straight from the repository,
   // like every other Server Component here -- never by fetching our own API.
-  const { leads, loadFailed: leadsFailed } = await loadLeads("demos");
+  const { leads, loadFailed: leadsFailed } = await leadsFor(session, "demos");
   const leadsWithDemos = new Set(demos.map((demo) => demo.leadId));
   const candidates: DemoCandidate[] = leads.map((lead) => ({
     id: lead.id,
@@ -89,6 +90,10 @@ export default async function DemosPage() {
           generator={{ name: generator.name, model: generator.model }}
         />
       </div>
+
+      {isGuest(session) ? (
+        <SampleNotice what="These are full demo sites for made-up businesses. For one drawn from a real listing, open any business and choose its preview." />
+      ) : null}
 
       {loadFailed ? (
         <ErrorPanel

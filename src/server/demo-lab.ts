@@ -61,12 +61,11 @@ function asLead(business: CatalogBusiness): Lead {
   };
 }
 
-/** The demo generation would produce for this business, or null if unknown. */
-export async function labDemoForBusiness(businessId: string, variant = 0): Promise<LabDemo | null> {
-  const business = await getCatalogRepository().findById(businessId);
-  if (business === null) return null;
-
-  const lead = asLead(business);
+/**
+ * The whole demo generation would store for this lead, built in memory with
+ * the mock providers. Used by the lab and by the guest view's samples.
+ */
+export async function buildDemoSpec(lead: Lead, variant: number): Promise<DemoSiteSpec & { design: DemoDesign }> {
   const analysis = await mockAnalysisProvider.analyse(toProviderInput(deriveAnalysisFacts(lead)));
   // No research profile: the lab shows what a demo looks like from the
   // discovery record alone, which is what a first demo is built from.
@@ -75,19 +74,28 @@ export async function labDemoForBusiness(businessId: string, variant = 0): Promi
   const generated = await mockDemoSiteProvider.generate(input);
   const french = await mockDemoSiteProvider.generate({ ...input, locale: "fr" });
 
-  const design = designFor(
-    { name: business.provider.name, category: business.provider.category, address: business.provider.address },
-    variant,
-  );
-
+  const { name, category, address } = lead.provider;
   return {
-    business,
-    spec: {
-      business: facts,
-      content: enforceSampleFlags(generated, facts),
-      design,
-      alternates: { fr: enforceSampleFlags(french, facts) },
-    },
-    design,
+    business: facts,
+    content: enforceSampleFlags(generated, facts),
+    design: designFor({ name, category, address }, variant),
+    alternates: { fr: enforceSampleFlags(french, facts) },
   };
+}
+
+/**
+ * The demo generation would produce for this business, or null if unknown.
+ * `prepare` changes the business first; the guest view uses it to redact.
+ */
+export async function labDemoForBusiness(
+  businessId: string,
+  variant = 0,
+  prepare: (business: CatalogBusiness) => CatalogBusiness = (business) => business,
+): Promise<LabDemo | null> {
+  const stored = await getCatalogRepository().findById(businessId);
+  if (stored === null) return null;
+
+  const business = prepare(stored);
+  const spec = await buildDemoSpec(asLead(business), variant);
+  return { business, spec, design: spec.design };
 }

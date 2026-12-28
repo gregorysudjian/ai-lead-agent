@@ -28,20 +28,17 @@ import { MAX_SCORE, PRIORITY_LABELS, scoreLead } from "@/lib/scoring";
 import { isSocialProfileUrl } from "@/lib/social-hosts";
 import type { OpeningHours } from "@/lib/types";
 import { getAnalysisProvider } from "@/server/analysis";
-import { analysesForLead } from "@/server/analysis-service";
 import { getDemoSiteProvider } from "@/server/demo";
-import { demoSitesForLead } from "@/server/demo-service";
 import { getResearchProvider } from "@/server/research";
-import { outreachForLead } from "@/server/outreach-service";
-import { profilesForLead } from "@/server/research-service";
-import { getLeadRepository } from "@/server/repo";
-import { requireSession } from "@/server/auth";
+import { SampleNotice } from "@/components/sample-notice";
+import { isGuest, requireSession } from "@/server/auth";
+import { leadWorkspaceFor } from "@/server/viewer-data";
 
 /**
  * Lead detail: a review workspace.
  *
- * A Server Component reading the repository directly -- no HTTP call from the
- * server to its own API. Only the status control is a Client Component.
+ * A Server Component reading through `viewer-data` -- no HTTP call from the
+ * server to its own API, and a guest gets a made-up lead. Only the status control is a Client Component.
  *
  * The page reads top to bottom in the order the work happens: who they are
  * and what to do next, then Research -> Strategy -> Demo website -> Outreach.
@@ -73,49 +70,10 @@ export default async function LeadDetailPage({
   const { id } = await params;
 
   // Authorization boundary. See `requireSession` in server/auth/dal.ts.
-  await requireSession();
-
-  let lead;
-  try {
-    lead = await getLeadRepository().findById(id);
-  } catch (error) {
-    console.error(`[lead ${id}] could not read lead store:`, error);
-    throw new Error("Could not load this lead.");
-  }
-
-  if (!lead) notFound();
-
-  /**
-   * The four secondary reads, issued together.
-   *
-   * These are read here rather than fetched by the client, which keeps the page
-   * a Server Component. They were also awaited one after another, which made
-   * this page as slow as the sum of four stores rather than the slowest of
-   * them -- for reads that have no dependency on each other at all.
-   *
-   * Each still fails alone. The `catch` sits on the individual promise, not
-   * around the `Promise.all`, because `all` rejects on the first failure and
-   * would take the other three down with it: an outreach store being unwell
-   * says nothing about whether we can show the analyses.
-   */
-  const [analyses, demos, profiles, outreach] = await Promise.all([
-    analysesForLead(id).catch((error: unknown) => {
-      console.error(`[lead ${id}] could not read analyses:`, error);
-      return [] as Awaited<ReturnType<typeof analysesForLead>>;
-    }),
-    demoSitesForLead(id).catch((error: unknown) => {
-      console.error(`[lead ${id}] could not read demo sites:`, error);
-      return [] as Awaited<ReturnType<typeof demoSitesForLead>>;
-    }),
-    profilesForLead(id).catch((error: unknown) => {
-      console.error(`[lead ${id}] could not read business profiles:`, error);
-      return [] as Awaited<ReturnType<typeof profilesForLead>>;
-    }),
-    outreachForLead(id).catch((error: unknown) => {
-      console.error(`[lead ${id}] could not read outreach:`, error);
-      return null;
-    }),
-  ]);
+  const session = await requireSession();
+  const workspace = await leadWorkspaceFor(session, id);
+  if (!workspace) notFound();
+  const { lead, analyses, demos, profiles, outreach } = workspace;
 
   const analysisProvider = getAnalysisProvider();
   const researcher = getResearchProvider();
@@ -139,6 +97,10 @@ export default async function LeadDetailPage({
       <Link href="/leads" className={`text-sm ${LINK}`}>
         &larr; Back to leads
       </Link>
+
+      {isGuest(session) ? (
+        <SampleNotice what="This business, its research, strategy, demo and message are made up." />
+      ) : null}
 
       {lead.removal ? (
         <div

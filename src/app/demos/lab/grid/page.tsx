@@ -5,7 +5,7 @@ import { CATALOG_TRADES, catalogTradeByKey, catalogTradeForLabel } from "@/lib/c
 import type { CatalogBusiness } from "@/lib/catalog/types";
 import { designFor } from "@/lib/demo-design/genome";
 import { requireSession } from "@/server/auth";
-import { getCatalogRepository } from "@/server/repo";
+import { allBusinessesFor } from "@/server/viewer-data";
 
 /**
  * Twelve lab sites side by side: the fastest way to see whether the generator
@@ -45,7 +45,7 @@ function gridHref(trade: string | null, page: number): string {
 }
 
 export default async function DemoLabGridPage({ searchParams }: { searchParams: Promise<Params> }) {
-  await requireSession();
+  const session = await requireSession();
 
   const params = await searchParams;
   const tradeParam = typeof params.trade === "string" ? params.trade : null;
@@ -53,7 +53,7 @@ export default async function DemoLabGridPage({ searchParams }: { searchParams: 
   const rawPage = Number.parseInt(typeof params.page === "string" ? params.page : "0", 10);
   const page = Number.isInteger(rawPage) && rawPage >= 0 && rawPage < 1000 ? rawPage : 0;
 
-  const all = await getCatalogRepository().listAll();
+  const all = await allBusinessesFor(session);
   const newest = all.reduce((max, b) => (b.lastSeenRelease > max ? b.lastSeenRelease : max), "");
   const pool = all
     .filter((b) => b.lastSeenRelease === newest)

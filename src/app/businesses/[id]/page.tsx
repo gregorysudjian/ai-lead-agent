@@ -10,7 +10,7 @@ import { Timestamp } from "@/components/ui/timestamp";
 import { hiddenByGoogleCheck } from "@/lib/catalog/exclusion";
 import { googleMapsSearchUrl } from "@/lib/catalog/maps-link";
 import type { GoogleCheckVerdict } from "@/lib/catalog/types";
-import { catalogHref, catalogReleases, parseCatalogQuery } from "@/lib/catalog/search";
+import { catalogHref, parseCatalogQuery } from "@/lib/catalog/search";
 import {
   classifyWebsite,
   displayOrNotListed,
@@ -21,10 +21,10 @@ import {
   websiteLabel,
 } from "@/lib/format";
 import { formatPhone, phoneHref } from "@/lib/phone";
-import { MAX_SCORE, PRIORITY_LABELS, scoreSnapshot } from "@/lib/scoring";
-import { requireSession } from "@/server/auth";
+import { MAX_SCORE, PRIORITY_LABELS } from "@/lib/scoring";
+import { isGuest, requireSession } from "@/server/auth";
 import { CATALOG_AREA } from "@/server/catalog-service";
-import { getCatalogRepository } from "@/server/repo";
+import { businessFor, businessNameFor } from "@/server/viewer-data";
 
 /**
  * One business from the catalog, in full -- so the operator can look before
@@ -63,11 +63,11 @@ const GOOGLE_CHECK_TEXT: Record<GoogleCheckVerdict, { label: string; tone: Badge
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   // Guarded too: the title carries the business name.
-  await requireSession();
+  const session = await requireSession();
   if (!/^[0-9a-f-]{36}$/i.test(id)) return { title: "Business" };
   try {
-    const business = await getCatalogRepository().findById(id);
-    if (business) return { title: business.provider.name };
+    const name = await businessNameFor(session, id);
+    if (name !== null) return { title: name };
   } catch {
     // Fall through; the page reports the failure.
   }
@@ -81,7 +81,7 @@ export default async function BusinessPage({
   params: Promise<{ id: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  await requireSession();
+  const session = await requireSession();
 
   const { id } = await params;
   // The list this business was opened from, carried on the link. Parsed by the
@@ -91,17 +91,11 @@ export default async function BusinessPage({
   const backHref = catalogHref(listQuery, { page: listQuery.page });
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
 
-  const catalog = getCatalogRepository();
-  const business = await catalog.findById(id);
-  if (!business) notFound();
-
-  // "No longer listed" needs the newest release, which only the whole catalog
-  // knows. Same rule the list applies, so the two can never disagree.
-  const releases = catalogReleases(await catalog.listAll());
-  const isGone = releases.latest !== null && business.lastSeenRelease !== releases.latest;
+  const view = await businessFor(session, id);
+  if (!view) notFound();
+  const { business, score, isGone } = view;
 
   const { provider } = business;
-  const score = scoreSnapshot(provider);
   const website = classifyWebsite(provider.website);
   const dial = provider.phone ? phoneHref(provider.phone) : null;
 
@@ -164,7 +158,9 @@ export default async function BusinessPage({
             <Field
               label="Phone"
               value={
-                dial && provider.phone ? (
+                isGuest(session) ? (
+                  "Hidden in guest view"
+                ) : dial && provider.phone ? (
                   <a href={dial} className={`tabular-nums ${LINK}`}>
                     {formatPhone(provider.phone)}
                   </a>

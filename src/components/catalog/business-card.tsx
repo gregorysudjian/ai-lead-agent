@@ -73,7 +73,16 @@ function PhoneLine({ phone }: { phone: string | null }) {
  * link so the business page's "Back to businesses" returns to that exact list
  * -- same filters, same page -- instead of the unfiltered first page.
  */
-export function BusinessCard({ item, listQuery }: { item: ScoredBusiness; listQuery?: CatalogQuery }) {
+export function BusinessCard({
+  item,
+  listQuery,
+  guest = false,
+}: {
+  item: ScoredBusiness;
+  listQuery?: CatalogQuery;
+  /** The phone was removed on the server; say so instead of "not listed". */
+  guest?: boolean;
+}) {
   const listParams = listQuery ? toSearchParams(listQuery).toString() : "";
   const { business, score, isNew, isGone } = item;
   const { provider } = business;
@@ -118,7 +127,11 @@ export function BusinessCard({ item, listQuery }: { item: ScoredBusiness; listQu
         </div>
 
         <p className="mt-2 text-sm">
-          <PhoneLine phone={provider.phone} />
+          {guest ? (
+            <span className="text-slate-500 dark:text-slate-400">Phone hidden in guest view</span>
+          ) : (
+            <PhoneLine phone={provider.phone} />
+          )}
         </p>
       </div>
 

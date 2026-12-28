@@ -13,8 +13,9 @@ import {
 import { Timestamp } from "@/components/ui/timestamp";
 import { municipalityLabels } from "@/lib/catalog/area";
 import { parseCatalogQuery, PAGE_SIZE } from "@/lib/catalog/search";
-import { requireSession } from "@/server/auth";
-import { CATALOG_AREA, catalogPage, type CatalogPage } from "@/server/catalog-service";
+import { isGuest, requireSession } from "@/server/auth";
+import { CATALOG_AREA, type CatalogPage } from "@/server/catalog-service";
+import { catalogPageFor } from "@/server/viewer-data";
 
 /**
  * The business catalog: every hair and beauty business on the island of
@@ -37,13 +38,13 @@ export default async function BusinessesPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   // The authorization boundary for this page.
-  await requireSession();
+  const session = await requireSession();
 
   const query = parseCatalogQuery(await searchParams, CATALOG_AREA);
 
   let page: CatalogPage;
   try {
-    page = await catalogPage(query);
+    page = await catalogPageFor(session, query);
   } catch (error) {
     console.error("[businesses] could not load the catalog:", error);
     return (
@@ -157,7 +158,7 @@ export default async function BusinessesPage({
             ) : (
               <ul className="grid gap-3 md:grid-cols-2">
                 {result.results.map((item) => (
-                  <BusinessCard key={item.business.id} item={item} listQuery={{ ...query, page: result.page }} />
+                  <BusinessCard key={item.business.id} item={item} listQuery={{ ...query, page: result.page }} guest={isGuest(session)} />
                 ))}
               </ul>
             )}
